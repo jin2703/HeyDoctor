@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/models/app_symptom.dart';
+
+const availableSymptoms = <AppSymptom>[
+  AppSymptom(
+    code: 'tooth_pain',
+    label: 'Tooth pain',
+    department: 'Dentistry',
+    icon: Icons.medical_services_outlined,
+    koreanLabel: '치통',
+    koreanDepartment: '치과',
+  ),
+  AppSymptom(
+    code: 'skin_rash',
+    label: 'Skin rash',
+    department: 'Dermatology',
+    icon: Icons.healing_outlined,
+    koreanLabel: '피부 발진',
+    koreanDepartment: '피부과',
+  ),
+  AppSymptom(
+    code: 'fever',
+    label: 'Fever',
+    department: 'Internal medicine',
+    icon: Icons.thermostat_outlined,
+    koreanLabel: '발열',
+    koreanDepartment: '내과',
+  ),
+  AppSymptom(
+    code: 'eye_pain',
+    label: 'Eye pain',
+    department: 'Ophthalmology',
+    icon: Icons.visibility_outlined,
+    koreanLabel: '눈 통증',
+    koreanDepartment: '안과',
+  ),
+  AppSymptom(
+    code: 'ear_pain',
+    label: 'Ear pain',
+    department: 'ENT',
+    icon: Icons.hearing_outlined,
+    koreanLabel: '귀 통증',
+    koreanDepartment: '이비인후과',
+  ),
+  AppSymptom(
+    code: 'sore_throat',
+    label: 'Sore throat',
+    department: 'ENT',
+    icon: Icons.sick_outlined,
+    koreanLabel: '목 통증',
+    koreanDepartment: '이비인후과',
+  ),
+  AppSymptom(
+    code: 'stomachache',
+    label: 'Stomachache',
+    department: 'Internal medicine',
+    icon: Icons.local_dining_outlined,
+    koreanLabel: '복통',
+    koreanDepartment: '내과',
+  ),
+  AppSymptom(
+    code: 'headache',
+    label: 'Headache',
+    department: 'Internal medicine',
+    icon: Icons.psychology_alt_outlined,
+    koreanLabel: '두통',
+    koreanDepartment: '내과',
+  ),
+  AppSymptom(
+    code: 'cough',
+    label: 'Cough',
+    department: 'Internal medicine',
+    icon: Icons.masks_outlined,
+    koreanLabel: '기침',
+    koreanDepartment: '내과',
+  ),
+  AppSymptom(
+    code: 'sprain',
+    label: 'Sprain',
+    department: 'Orthopedics',
+    icon: Icons.accessibility_new_outlined,
+    koreanLabel: '염좌',
+    koreanDepartment: '정형외과',
+  ),
+];
