@@ -15,7 +15,7 @@ class AppLocation {
 
   String get label {
     if (isFallback) {
-      return 'Demo location: Seoul City Hall';
+      return 'Temporary location: Dongseo University, Busan';
     }
     return 'Using current GPS location';
   }
@@ -23,14 +23,19 @@ class AppLocation {
 
 class LocationService {
   static const _channel = MethodChannel('hey_doctor/location');
+  static const _useTemporaryDongseoLocation = true;
 
   static const _demoLocation = AppLocation(
-    lat: 37.5665,
-    lng: 126.9780,
+    lat: 35.146464842857,
+    lng: 129.01133759051,
     isFallback: true,
   );
 
   Future<AppLocation> resolveCurrentLocation() async {
+    if (_useTemporaryDongseoLocation) {
+      return _demoLocation;
+    }
+
     try {
       final payload = await _channel
           .invokeMapMethod<String, dynamic>('getCurrentLocation')

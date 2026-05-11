@@ -10,12 +10,25 @@ const mockSearchResults = <HospitalResult>[
     maxPrice: 30000,
     priceSource: 'department_average',
     dataSource: 'fallback',
-    address: '\uc11c\uc6b8\ud2b9\ubcc4\uc2dc \uc911\uad6c \uba85\ub3d9\uae38 24',
+    address:
+        '\uc11c\uc6b8\ud2b9\ubcc4\uc2dc \uc911\uad6c \uba85\ub3d9\uae38 24',
     phone: '02-1234-5678',
     lat: 37.5677,
     lng: 126.9788,
     languages: ['ko', 'en', 'ja'],
     openingHours: '09:00 - 18:00',
+    feeItems: [
+      TreatmentFeeItem(
+        code: '',
+        name: '\ub2e8\uc21c \ubc1c\uce58',
+        hospitalItemName: '',
+        currentPrice: null,
+        minPrice: 10000,
+        maxPrice: 30000,
+        priceLabel: '10,000 - 30,000 KRW',
+        source: 'department_guide',
+      ),
+    ],
   ),
   HospitalResult(
     id: 'mock-102',
@@ -26,12 +39,25 @@ const mockSearchResults = <HospitalResult>[
     maxPrice: 25000,
     priceSource: 'department_average',
     dataSource: 'fallback',
-    address: '\uc11c\uc6b8\ud2b9\ubcc4\uc2dc \uc911\uad6c \uc744\uc9c0\ub85c 91',
+    address:
+        '\uc11c\uc6b8\ud2b9\ubcc4\uc2dc \uc911\uad6c \uc744\uc9c0\ub85c 91',
     phone: '02-2345-6789',
     lat: 37.5679,
     lng: 126.9792,
     languages: ['ko', 'en', 'zh'],
     openingHours: '10:00 - 19:00',
+    feeItems: [
+      TreatmentFeeItem(
+        code: '',
+        name: '\ub3c5\uac10 \uac80\uc0ac',
+        hospitalItemName: '',
+        currentPrice: null,
+        minPrice: 20000,
+        maxPrice: 40000,
+        priceLabel: '20,000 - 40,000 KRW',
+        source: 'department_guide',
+      ),
+    ],
   ),
   HospitalResult(
     id: 'mock-103',
@@ -48,5 +74,17 @@ const mockSearchResults = <HospitalResult>[
     lng: 126.9791,
     languages: ['ko', 'en'],
     openingHours: '09:30 - 18:30',
+    feeItems: [
+      TreatmentFeeItem(
+        code: '',
+        name: '\uc774\ube44\uc778\ud6c4 \ub0b4\uc2dc\uacbd',
+        hospitalItemName: '',
+        currentPrice: null,
+        minPrice: 20000,
+        maxPrice: 60000,
+        priceLabel: '20,000 - 60,000 KRW',
+        source: 'department_guide',
+      ),
+    ],
   ),
 ];

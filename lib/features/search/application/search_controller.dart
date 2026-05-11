@@ -86,6 +86,16 @@ class SearchController extends StateNotifier<SearchState> {
     state = state.copyWith(selectedSymptoms: nextSymptoms, clearError: true);
   }
 
+  void selectSingle(String code) {
+    final nextSelection =
+        state.selectedSymptoms.contains(code) ? <String>{} : <String>{code};
+    state = state.copyWith(selectedSymptoms: nextSelection, clearError: true);
+  }
+
+  void clearSelection() {
+    state = state.copyWith(selectedSymptoms: <String>{}, clearError: true);
+  }
+
   Future<void> setSort(SearchSort sort) async {
     state = state.copyWith(sort: sort);
     if (state.hasSearched && state.selectedSymptoms.isNotEmpty) {
@@ -96,7 +106,7 @@ class SearchController extends StateNotifier<SearchState> {
   Future<void> findHospitals() async {
     if (state.selectedSymptoms.isEmpty) {
       state = state.copyWith(
-        errorMessage: 'Select at least one symptom.',
+        errorMessage: 'Select at least one symptom or department.',
         hasSearched: true,
       );
       return;

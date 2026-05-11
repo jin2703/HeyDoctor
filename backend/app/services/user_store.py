@@ -12,7 +12,7 @@ from pathlib import Path
 from app.core.config import settings
 
 
-SUPPORTED_LANGUAGES = {"en", "ko"}
+SUPPORTED_LANGUAGES = {"en", "ko", "zh", "ja"}
 
 
 class AuthError(Exception):

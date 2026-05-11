@@ -53,7 +53,7 @@ class HiraService:
         endpoint = f"{settings.hira_endpoint.rstrip('/')}/getHospBasisList"
 
         try:
-            timeout = httpx.Timeout(10.0, connect=3.0)
+            timeout = httpx.Timeout(45.0, connect=10.0)
             async with httpx.AsyncClient(timeout=timeout) as client:
                 for department in departments:
                     department_code = DEPARTMENT_HIRA_CODES.get(department)

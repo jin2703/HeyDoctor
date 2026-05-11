@@ -79,18 +79,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   String? _validateInput() {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
-    final isKo = _selectedLanguage == 'ko';
 
     if (email.isEmpty || !email.contains('@')) {
-      return isKo
-          ? '\uC720\uD6A8\uD55C \uC774\uBA54\uC77C\uC744 \uC785\uB825\uD574\uC8FC\uC138\uC694.'
-          : 'Enter a valid email address.';
+      return _AuthCopy(_selectedLanguage).invalidEmail;
     }
 
     if (password.length < 8) {
-      return isKo
-          ? '\uBE44\uBC00\uBC88\uD638\uB294 8\uC790 \uC774\uC0C1\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.'
-          : 'Password must be at least 8 characters.';
+      return _AuthCopy(_selectedLanguage).shortPassword;
     }
 
     return null;
@@ -98,19 +93,33 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   String _localizedError(String message) {
     if (_selectedLanguage != 'ko') {
+      final copy = _AuthCopy(_selectedLanguage);
+      if (message.contains('Password must be at least 8 characters')) {
+        return copy.shortPassword;
+      }
+      if (message.contains('Enter a valid email address')) {
+        return copy.invalidEmail;
+      }
+      if (message.contains('email already registered')) {
+        return copy.emailExists;
+      }
+      if (message.contains('invalid email or password')) {
+        return copy.invalidLogin;
+      }
       return message;
     }
+    final copy = _AuthCopy(_selectedLanguage);
     if (message.contains('Password must be at least 8 characters')) {
-      return '\uBE44\uBC00\uBC88\uD638\uB294 8\uC790 \uC774\uC0C1\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.';
+      return copy.shortPassword;
     }
     if (message.contains('Enter a valid email address')) {
-      return '\uC720\uD6A8\uD55C \uC774\uBA54\uC77C\uC744 \uC785\uB825\uD574\uC8FC\uC138\uC694.';
+      return copy.invalidEmail;
     }
     if (message.contains('email already registered')) {
-      return '\uC774\uBBF8 \uAC00\uC785\uB41C \uC774\uBA54\uC77C\uC785\uB2C8\uB2E4.';
+      return copy.emailExists;
     }
     if (message.contains('invalid email or password')) {
-      return '\uC774\uBA54\uC77C \uB610\uB294 \uBE44\uBC00\uBC88\uD638\uAC00 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.';
+      return copy.invalidLogin;
     }
     return message;
   }
@@ -126,9 +135,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       await ref.read(authControllerProvider.notifier).updateLanguage(language);
       setState(() {
         _selectedLanguage = language;
-        _successMessage = language == 'ko'
-            ? '\uC5B8\uC5B4 \uC124\uC815\uC774 \uD55C\uAD6D\uC5B4\uB85C \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.'
-            : 'Language saved as English.';
+        _successMessage = _AuthCopy(language).languageSaved;
       });
     } catch (error) {
       setState(() {
@@ -227,6 +234,7 @@ class _AuthFormView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isSignup = mode == _AuthMode.signup;
+    final copy = _AuthCopy(selectedLanguage);
 
     return Scaffold(
       body: SafeArea(
@@ -245,7 +253,7 @@ class _AuthFormView extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Create an account and save Korean or English as your app language.',
+                copy.subtitle,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: const Color(0xFF475569),
                   height: 1.45,
@@ -298,9 +306,7 @@ class _AuthFormView extends StatelessWidget {
                         obscureText: true,
                         decoration: InputDecoration(
                           labelText: 'Password',
-                          helperText: selectedLanguage == 'ko'
-                              ? '\uBE44\uBC00\uBC88\uD638\uB294 8\uC790 \uC774\uC0C1'
-                              : 'At least 8 characters',
+                          helperText: copy.passwordHelper,
                           prefixIcon: const Icon(Icons.lock_outline),
                         ),
                       ),
@@ -421,6 +427,16 @@ class _AccountSettingsView extends StatelessWidget {
                             label: Text('English'),
                           ),
                           ButtonSegment(
+                            value: 'zh',
+                            icon: Icon(Icons.translate_outlined),
+                            label: Text('\u4E2D\u6587'),
+                          ),
+                          ButtonSegment(
+                            value: 'ja',
+                            icon: Icon(Icons.translate_outlined),
+                            label: Text('\u65E5\u672C\u8A9E'),
+                          ),
+                          ButtonSegment(
                             value: 'ko',
                             icon: Icon(Icons.translate_outlined),
                             label: Text('\uD55C\uAD6D\uC5B4'),
@@ -478,6 +494,8 @@ class _LanguageDropdown extends StatelessWidget {
       items: const [
         DropdownMenuItem(value: 'en', child: Text('English')),
         DropdownMenuItem(value: 'ko', child: Text('\uD55C\uAD6D\uC5B4')),
+        DropdownMenuItem(value: 'zh', child: Text('\u4E2D\u6587')),
+        DropdownMenuItem(value: 'ja', child: Text('\u65E5\u672C\u8A9E')),
       ],
       onChanged: enabled
           ? (value) {
@@ -491,6 +509,103 @@ class _LanguageDropdown extends StatelessWidget {
         prefixIcon: Icon(Icons.translate_outlined),
       ),
     );
+  }
+}
+
+class _AuthCopy {
+  const _AuthCopy(this.language);
+
+  final String language;
+
+  String get subtitle {
+    switch (language) {
+      case 'ko':
+        return '\uD68C\uC6D0\uAC00\uC785\uD558\uACE0 \uC571 \uC5B8\uC5B4\uB97C \uC800\uC7A5\uD558\uC138\uC694.';
+      case 'zh':
+        return '\u521B\u5EFA\u8D26\u6237\u5E76\u4FDD\u5B58\u60A8\u7684\u5E94\u7528\u8BED\u8A00\u3002';
+      case 'ja':
+        return '\u30A2\u30AB\u30A6\u30F3\u30C8\u3092\u4F5C\u6210\u3057\u3066\u30A2\u30D7\u30EA\u306E\u8A00\u8A9E\u3092\u4FDD\u5B58\u3057\u307E\u3059\u3002';
+      default:
+        return 'Create an account and save your app language.';
+    }
+  }
+
+  String get passwordHelper {
+    switch (language) {
+      case 'ko':
+        return '\uBE44\uBC00\uBC88\uD638\uB294 8\uC790 \uC774\uC0C1';
+      case 'zh':
+        return '\u81F3\u5C11 8 \u4E2A\u5B57\u7B26';
+      case 'ja':
+        return '8\u6587\u5B57\u4EE5\u4E0A';
+      default:
+        return 'At least 8 characters';
+    }
+  }
+
+  String get invalidEmail {
+    switch (language) {
+      case 'ko':
+        return '\uC720\uD6A8\uD55C \uC774\uBA54\uC77C\uC744 \uC785\uB825\uD574\uC8FC\uC138\uC694.';
+      case 'zh':
+        return '\u8BF7\u8F93\u5165\u6709\u6548\u7684\u7535\u5B50\u90AE\u4EF6\u5730\u5740\u3002';
+      case 'ja':
+        return '\u6709\u52B9\u306A\u30E1\u30FC\u30EB\u30A2\u30C9\u30EC\u30B9\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002';
+      default:
+        return 'Enter a valid email address.';
+    }
+  }
+
+  String get shortPassword {
+    switch (language) {
+      case 'ko':
+        return '\uBE44\uBC00\uBC88\uD638\uB294 8\uC790 \uC774\uC0C1\uC774\uC5B4\uC57C \uD569\uB2C8\uB2E4.';
+      case 'zh':
+        return '\u5BC6\u7801\u5FC5\u987B\u81F3\u5C11\u4E3A 8 \u4E2A\u5B57\u7B26\u3002';
+      case 'ja':
+        return '\u30D1\u30B9\u30EF\u30FC\u30C9\u306F8\u6587\u5B57\u4EE5\u4E0A\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002';
+      default:
+        return 'Password must be at least 8 characters.';
+    }
+  }
+
+  String get emailExists {
+    switch (language) {
+      case 'ko':
+        return '\uC774\uBBF8 \uAC00\uC785\uB41C \uC774\uBA54\uC77C\uC785\uB2C8\uB2E4.';
+      case 'zh':
+        return '\u8BE5\u7535\u5B50\u90AE\u4EF6\u5DF2\u6CE8\u518C\u3002';
+      case 'ja':
+        return '\u3053\u306E\u30E1\u30FC\u30EB\u30A2\u30C9\u30EC\u30B9\u306F\u3059\u3067\u306B\u767B\u9332\u3055\u308C\u3066\u3044\u307E\u3059\u3002';
+      default:
+        return 'This email is already registered.';
+    }
+  }
+
+  String get invalidLogin {
+    switch (language) {
+      case 'ko':
+        return '\uC774\uBA54\uC77C \uB610\uB294 \uBE44\uBC00\uBC88\uD638\uAC00 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.';
+      case 'zh':
+        return '\u7535\u5B50\u90AE\u4EF6\u6216\u5BC6\u7801\u4E0D\u6B63\u786E\u3002';
+      case 'ja':
+        return '\u30E1\u30FC\u30EB\u307E\u305F\u306F\u30D1\u30B9\u30EF\u30FC\u30C9\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093\u3002';
+      default:
+        return 'Email or password is incorrect.';
+    }
+  }
+
+  String get languageSaved {
+    switch (language) {
+      case 'ko':
+        return '\uC5B8\uC5B4 \uC124\uC815\uC774 \uD55C\uAD6D\uC5B4\uB85C \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4.';
+      case 'zh':
+        return '\u8BED\u8A00\u5DF2\u4FDD\u5B58\u4E3A\u4E2D\u6587\u3002';
+      case 'ja':
+        return '\u8A00\u8A9E\u304C\u65E5\u672C\u8A9E\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3057\u305F\u3002';
+      default:
+        return 'Language saved as English.';
+    }
   }
 }
 

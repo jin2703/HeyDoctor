@@ -12,6 +12,7 @@ from app.services.departments import (
     ENT,
     INTERNAL_MEDICINE,
     OPHTHALMOLOGY,
+    ORTHOPEDICS,
 )
 
 
@@ -113,6 +114,10 @@ class KakaoService:
             ENT: [
                 ("mock-ent-101", "\uc11c\uc6b8\uc774\ube44\uc778\ud6c4\uacfc\uc758\uc6d0", -0.0014, 0.0011),
                 ("mock-ent-102", "\uc885\ub85c\uc774\ube44\uc778\ud6c4\uacfc\uc758\uc6d0", 0.0029, -0.0018),
+            ],
+            ORTHOPEDICS: [
+                ("mock-ortho-101", "\uc2dc\uccad\uc815\ud615\uc678\uacfc\uc758\uc6d0", 0.0011, 0.0010),
+                ("mock-ortho-102", "\uc885\ub85c\ud2bc\ud2bc\uc815\ud615\uc678\uacfc\uc758\uc6d0", 0.0022, -0.0015),
             ],
         }
         fallback: list[dict] = []

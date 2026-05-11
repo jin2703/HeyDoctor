@@ -14,6 +14,7 @@ class HospitalResult {
     required this.lng,
     required this.languages,
     required this.openingHours,
+    this.feeItems = const [],
     this.priceRange,
   });
 
@@ -31,6 +32,7 @@ class HospitalResult {
   final double lng;
   final List<String> languages;
   final String openingHours;
+  final List<TreatmentFeeItem> feeItems;
   final String? priceRange;
 
   factory HospitalResult.fromJson(Map<String, dynamic> json) {
@@ -51,16 +53,24 @@ class HospitalResult {
           .map((item) => item.toString())
           .toList(),
       openingHours: (json['opening_hours'] as String?) ?? '09:00 - 18:00',
+      feeItems: ((json['fee_items'] as List<dynamic>?) ?? const [])
+          .map((item) => TreatmentFeeItem.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              ))
+          .toList(),
       priceRange: json['price_range'] as String?,
     );
   }
 
   String get formattedPrice =>
-      '${_formatMoney(minPrice)} - ${_formatMoney(maxPrice)} KRW';
+      '${_formatMoneyAmount(minPrice)} - ${_formatMoneyAmount(maxPrice)} KRW';
 
   String get priceSourceLabel {
     if (priceSource == 'matched_hira') {
       return 'HIRA fee match';
+    }
+    if (priceSource == 'hira_non_payment') {
+      return 'HIRA non-covered fee';
     }
     return 'Average fee guide';
   }
@@ -78,17 +88,96 @@ class HospitalResult {
     return 'Sample profile';
   }
 
-  static String _formatMoney(int amount) {
-    final text = amount.toString();
-    final buffer = StringBuffer();
-
-    for (var index = 0; index < text.length; index++) {
-      final reverseIndex = text.length - index;
-      buffer.write(text[index]);
-      if (reverseIndex > 1 && reverseIndex % 3 == 1) {
-        buffer.write(',');
-      }
+  String get feePreviewLabel {
+    if (feeItems.isEmpty) {
+      return '';
     }
-    return buffer.toString();
+    final first = feeItems.first;
+    if (feeItems.length == 1) {
+      return '${first.name}: ${first.formattedPrice}';
+    }
+    return '${first.name}: ${first.formattedPrice} +${feeItems.length - 1}';
   }
+}
+
+class TreatmentFeeItem {
+  const TreatmentFeeItem({
+    required this.code,
+    required this.name,
+    required this.hospitalItemName,
+    required this.currentPrice,
+    required this.minPrice,
+    required this.maxPrice,
+    required this.priceLabel,
+    required this.source,
+  });
+
+  final String code;
+  final String name;
+  final String hospitalItemName;
+  final int? currentPrice;
+  final int? minPrice;
+  final int? maxPrice;
+  final String priceLabel;
+  final String source;
+
+  factory TreatmentFeeItem.fromJson(Map<String, dynamic> json) {
+    return TreatmentFeeItem(
+      code: (json['code'] as String?) ?? '',
+      name: json['name'] as String,
+      hospitalItemName: (json['hospital_item_name'] as String?) ?? '',
+      currentPrice: _readInt(json['current_price']),
+      minPrice: _readInt(json['min_price']),
+      maxPrice: _readInt(json['max_price']),
+      priceLabel: (json['price_label'] as String?) ?? '',
+      source: (json['source'] as String?) ?? 'department_guide',
+    );
+  }
+
+  String get formattedPrice {
+    if (priceLabel.isNotEmpty) {
+      return priceLabel;
+    }
+    if (currentPrice != null) {
+      return '${_formatMoneyAmount(currentPrice!)} KRW';
+    }
+    if (minPrice != null && maxPrice != null) {
+      return '${_formatMoneyAmount(minPrice!)} - ${_formatMoneyAmount(maxPrice!)} KRW';
+    }
+    return 'Price unavailable';
+  }
+
+  String get sourceLabel {
+    if (source == 'hira_non_payment') {
+      return 'HIRA non-covered fee';
+    }
+    return 'Fee guide';
+  }
+
+  static int? _readInt(dynamic value) {
+    if (value == null) {
+      return null;
+    }
+    if (value is int) {
+      return value;
+    }
+    if (value is num) {
+      return value.toInt();
+    }
+    return int.tryParse(value.toString());
+  }
+}
+
+String _formatMoneyAmount(int amount) {
+  final text = amount.toString();
+  final buffer = StringBuffer();
+
+  for (var index = 0; index < text.length; index++) {
+    final reverseIndex = text.length - index;
+    buffer.write(text[index]);
+    if (reverseIndex > 1 && reverseIndex % 3 == 1) {
+      buffer.write(',');
+    }
+  }
+  return buffer.toString();
 }

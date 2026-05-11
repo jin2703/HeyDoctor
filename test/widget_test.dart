@@ -14,8 +14,8 @@ void main() {
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Care categories'), findsOneWidget);
-    expect(find.text('Symptoms'), findsOneWidget);
+    expect(find.text('Search by'), findsOneWidget);
+    expect(find.text('Symptoms'), findsWidgets);
     expect(find.text('Find hospitals'), findsOneWidget);
   });
 }
